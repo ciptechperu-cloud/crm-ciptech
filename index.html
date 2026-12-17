@@ -701,6 +701,11 @@
           </select>
         </div>
 
+        <div id="motivoPerdidaGuardado" class="campo" style="display:none; padding:14px 16px; border:1px solid #fecaca; border-radius:10px; background:#fef2f2; color:#7f1d1d; margin-bottom:16px" aria-live="polite">
+          <strong>Motivo de pérdida registrado</strong>
+          <div id="textoMotivoPerdidaGuardado" style="margin-top:6px; white-space:pre-wrap; overflow-wrap:anywhere"></div>
+        </div>
+
         <div id="bloquePerdido" class="campo" style="display:none">
           <label class="campo-label" for="motivoPerdido">Motivo de pérdida</label>
           <textarea id="motivoPerdido" placeholder="Motivo de pérdida"></textarea>
@@ -959,6 +964,8 @@ function actualizarResumenLead(lead) {
       document.getElementById("estado").innerHTML = "";
       document.getElementById("estado").style.display = "none";
       estadoLeadActivo = "";
+      document.getElementById("motivoPerdidaGuardado").style.display = "none";
+      document.getElementById("textoMotivoPerdidaGuardado").textContent = "";
 
       document.getElementById("listaCotizaciones").innerHTML = "";
       document.getElementById("listaOV").innerHTML = "";
@@ -1129,6 +1136,16 @@ function actualizarResumenLead(lead) {
 
       let estado = data.estado
       estadoLeadActivo = estado
+      const bloqueMotivoGuardado = document.getElementById("motivoPerdidaGuardado")
+      const textoMotivoGuardado = document.getElementById("textoMotivoPerdidaGuardado")
+      const ultimaPerdida = (data.historial || []).find(registro =>
+        String(registro.estado || "").trim().toUpperCase() === "PERDIDO"
+      )
+      textoMotivoGuardado.textContent = ultimaPerdida && String(ultimaPerdida.comentario || "").trim()
+        ? String(ultimaPerdida.comentario)
+        : "No hay un motivo registrado para este lead."
+      bloqueMotivoGuardado.style.display = estado === "PERDIDO" ? "block" : "none"
+
       actualizarResumenLead({
         id: data.lead.id,
         empresa: data.lead.empresa,
